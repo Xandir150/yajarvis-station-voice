@@ -1,0 +1,16 @@
+{
+  "id": "station-voice",
+  "name": "Голос станции (Алиса)",
+  "version": "1.0.0",
+  "description": "Родная озвучка Яндекс Станции (uniproxy, голоса Алисы) без ключей и подписок.",
+  "kind": "rust",
+  "api": 1,
+  "main": "station-voice",
+  "arch": "arm64",
+  "provides": ["tts"],
+  "permissions": ["network"],
+  "network_allow": ["uniproxy.alice.yandex.net"],
+  "min_core": "0.11.0",
+  "category": "assistant",
+  "icon": "voice"
+}

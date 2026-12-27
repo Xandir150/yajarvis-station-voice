@@ -1,0 +1,11 @@
+.gocache/
+.gomodcache/
+.gopath/
+.gotmp/
+.tmp/
+dist/
+*.exe
+*.wav
+*.pcm
+station-voice
+jarvis-plugin-*.zip

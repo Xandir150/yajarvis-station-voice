@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Build arm64 and armv7
+        run: |
+          set -euo pipefail
+          mkdir -p dist/arm64 dist/armv7
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dist/arm64/station-voice .
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -ldflags="-s -w" -o dist/armv7/station-voice .
+          for arch in arm64 armv7; do
+            jq --arg a "$arch" '.arch = $a' plugin.json > "dist/$arch/plugin.json"
+            (cd "dist/$arch" && zip -q -r "../../jarvis-plugin-$arch.zip" .)
+          done
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            jarvis-plugin-arm64.zip jarvis-plugin-armv7.zip \
+            --title "${GITHUB_REF_NAME}" --generate-notes
